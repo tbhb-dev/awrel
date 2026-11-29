@@ -31,3 +31,5 @@ style = "backtick"
 "**/index.md" = ["MD004"]
 # A PR body has no H1: GitHub shows the PR title above it.
 ".github/PULL_REQUEST_TEMPLATE.md" = ["MD041"]
+# CLAUDE.md opens with the `@AGENTS.md` import line, before its heading.
+"CLAUDE.md" = ["MD041"]
