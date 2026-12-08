@@ -36,5 +36,5 @@ UV_PYTHON_PREFERENCE = "only-managed"
 _.path = [".bazel_env/bin"]
 
 [tools]
-bazelisk = "1.30.0"
+bazelisk = "1.31.0"
 uv = "0.13.8"
