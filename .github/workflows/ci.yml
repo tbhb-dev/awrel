@@ -75,7 +75,7 @@ jobs:
       # Hardening (Linux), Bazel and its caches, Windows' Bash, output root
       # and long paths, Linux arm64's Rust, and the retried fetch of //...
       - name: Set up Bazel for CI
-        uses: tbhb-dev/rules/.github/actions/setup-bazel-ci@f7328fb4baef6705610ffb972c9cc9822501b09e  # main
+        uses: tbhb-dev/tbhbdev/.github/actions/setup-bazel-ci@be1c18c6ee7c57e8407f8988d1d42e265333c28d  # main
         with:
           disk-cache: >-
             ${{ github.event_name == 'push' && matrix.os != 'windows-2025' && 'false' ||
@@ -157,15 +157,14 @@ jobs:
           include-hidden-files: true
           if-no-files-found: ignore
 
-  # The repository-level checks, on Linux beside the bazel matrix, so they
-  # don't wait behind the tests. rules' reusable workflow runs gazelle, the
-  # MODULE.bazel tidy check, the history scan, the dependency audits, the
-  # Go vulnerability scan, zizmor online and the CODEOWNERS check.
+  # The repository-level checks run on Linux alongside the Bazel matrix.
+  # The reusable workflow checks the commits and PR text, runs Gazelle
+  # and Bazel module tidiness checks, and audits Python and Go dependencies.
   repo:
     name: repo
     permissions:
       contents: read
-    uses: tbhb-dev/rules/.github/workflows/repo-checks.yml@f7328fb4baef6705610ffb972c9cc9822501b09e  # main
+    uses: tbhb-dev/tbhbdev/.github/workflows/repo-checks.yml@be1c18c6ee7c57e8407f8988d1d42e265333c28d  # main
     with:
       timeout-minutes: 10
       pip-audit-target: //tools:pip_audit
@@ -187,6 +186,6 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Fail if any needed job did not succeed
-        uses: tbhb-dev/rules/.github/actions/ci-conclusion@f7328fb4baef6705610ffb972c9cc9822501b09e  # main
+        uses: tbhb-dev/tbhbdev/lib/rules/.github/actions/ci-conclusion@be1c18c6ee7c57e8407f8988d1d42e265333c28d  # main
         with:
           needs: ${{ toJSON(needs) }}

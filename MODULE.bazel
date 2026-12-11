@@ -8,6 +8,14 @@ module(name = "awrel_dev")
 bazel_dep(name = "rules_go", version = "0.65.0")
 bazel_dep(name = "gazelle", version = "0.54.0")
 
+# The shared Go rules select golang.org/x/tools v0.53.0. Use the monorepo's
+# rules_go backport so nogo can compile with the new fact decoder API.
+single_version_override(
+    module_name = "rules_go",
+    patch_strip = 1,
+    patches = ["//tools:rules_go_nogo.patch"],
+)
+
 # A Go repository registers the hermetic C/C++ toolchain itself:
 # hermetic_cc_toolchain makes its repositories only for the root module.
 bazel_dep(name = "hermetic_cc_toolchain", version = "4.3.0")
@@ -20,64 +28,83 @@ register_toolchains(
     "@zig_sdk//toolchain:linux_arm64_gnu.2.28",
 )
 
-# Shared lint, format and test rules, with default tool pins. Not on the BCR
-# yet, so it comes from Git, pinned to a commit on the rules repository's main
-# branch. Every tbhb_rules* module moves together. Local development
-# points at a clone instead, with
-# `common --override_module=tbhb_rules=../rules` in .bazelrc.user.
+# Shared lint, format and test rules, with default tool pins. Every
+# tbhb_rules* module uses the same release archive. For local development,
+# use `common --override_module=tbhb_rules=../tbhbdev/lib/rules` in .bazelrc.user.
 bazel_dep(name = "tbhb_rules", version = "0.0.0", dev_dependency = True)
-git_override(
+
+rules_url = "https://github.com/tbhb-dev/tbhbdev/archive/refs/tags/lib/rules/v0.1.118.tar.gz"
+
+rules_prefix = "tbhbdev-lib-rules-v0.1.118/lib/rules"
+
+rules_integrity = "sha256-OsQk7a9X//K0GOIKbv+1hzWpf+BbdgczbgaZ3WsXGwA="
+
+archive_override(
     module_name = "tbhb_rules",
-    commit = "f7328fb4baef6705610ffb972c9cc9822501b09e",
-    remote = "https://github.com/tbhb-dev/rules.git",
+    integrity = rules_integrity,
+    strip_prefix = rules_prefix,
+    urls = [rules_url],
 )
 
 # The Python checks, a nested module of the same repository, built from
 # uv.lock. Same pin as tbhb_rules; locally,
-# `common --override_module=tbhb_rules_python=../rules/python`.
+# `common --override_module=tbhb_rules_python=../tbhbdev/lib/rules/python`.
 bazel_dep(name = "tbhb_rules_python", version = "0.0.0", dev_dependency = True)
-git_override(
+archive_override(
     module_name = "tbhb_rules_python",
-    commit = "f7328fb4baef6705610ffb972c9cc9822501b09e",
-    remote = "https://github.com/tbhb-dev/rules.git",
-    strip_prefix = "python",
+    integrity = rules_integrity,
+    strip_prefix = rules_prefix + "/python",
+    urls = [rules_url],
 )
 
 # The Go checks (golangci-lint, deadcode, go-arch-lint, go mod tidy and the
 # golangci-lint formatter), a nested module of the same repository. Same pin
 # as tbhb_rules; locally,
-# `common --override_module=tbhb_rules_go=../rules/go`.
+# `common --override_module=tbhb_rules_go=../tbhbdev/lib/rules/go`.
 bazel_dep(name = "tbhb_rules_go", version = "0.0.0", dev_dependency = True)
-git_override(
+archive_override(
     module_name = "tbhb_rules_go",
-    commit = "f7328fb4baef6705610ffb972c9cc9822501b09e",
-    remote = "https://github.com/tbhb-dev/rules.git",
-    strip_prefix = "go",
+    integrity = rules_integrity,
+    strip_prefix = rules_prefix + "/go",
+    urls = [rules_url],
+)
+
+# Bazel ignores overrides in dependencies. Use the Go rules' pin and patch
+# here to resolve their gomodscan dependency outside the registry.
+archive_override(
+    module_name = "gomodscan_dev",
+    integrity = "sha256-jP8EeTia/1OWiLjD6qpwv08h3EDGIia/TrMPJD+ePB0=",
+    remote_patch_strip = 1,
+    remote_patches = {
+        "https://raw.githubusercontent.com/tbhb-dev/tbhbdev/be1c18c6ee7c57e8407f8988d1d42e265333c28d/lib/rules/go/gomodscan_module.patch": "sha256-/MrwVEHtuDZMhTl5jYEjV7a3hL7F8a/rMOytGmXtMbg=",
+    },
+    strip_prefix = "gomodscan-1d7083e6ee351b0b4d7705c9c2346ad45d43127c",
+    urls = ["https://github.com/tbhb-dev/gomodscan/archive/1d7083e6ee351b0b4d7705c9c2346ad45d43127c.tar.gz"],
 )
 
 # The TypeScript checks (tsc, Biome, typescript-eslint, knip,
 # dependency-cruiser, Vitest, Stryker and pnpm audit) for the Worker, a
 # nested module of the same repository with its own pinned toolchain. Same
 # pin as tbhb_rules; locally,
-# `common --override_module=tbhb_rules_typescript=../rules/typescript`.
+# `common --override_module=tbhb_rules_typescript=../tbhbdev/lib/rules/typescript`.
 bazel_dep(name = "tbhb_rules_typescript", version = "0.0.0", dev_dependency = True)
-git_override(
+archive_override(
     module_name = "tbhb_rules_typescript",
-    commit = "f7328fb4baef6705610ffb972c9cc9822501b09e",
-    remote = "https://github.com/tbhb-dev/rules.git",
-    strip_prefix = "typescript",
+    integrity = rules_integrity,
+    strip_prefix = rules_prefix + "/typescript",
+    urls = [rules_url],
 )
 
 # The Worker rules (bundle, generated types, tested deploys, and the checks
 # that run inside workerd), from the same repository, with wrangler pinned
 # there. Same pin as tbhb_rules; locally,
-# `common --override_module=tbhb_rules_cloudflare=../rules/cloudflare`.
+# `common --override_module=tbhb_rules_cloudflare=../tbhbdev/lib/rules/cloudflare`.
 bazel_dep(name = "tbhb_rules_cloudflare", version = "0.0.0", dev_dependency = True)
-git_override(
+archive_override(
     module_name = "tbhb_rules_cloudflare",
-    commit = "f7328fb4baef6705610ffb972c9cc9822501b09e",
-    remote = "https://github.com/tbhb-dev/rules.git",
-    strip_prefix = "cloudflare",
+    integrity = rules_integrity,
+    strip_prefix = rules_prefix + "/cloudflare",
+    urls = [rules_url],
 )
 
 # The Worker's own npm packages (package.json, pnpm-lock.yaml), every one

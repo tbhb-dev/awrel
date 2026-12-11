@@ -10,12 +10,9 @@ rules:
     config:
       policies:
         "*": hash-pin
-  # tbhb-dev/renovate-config is pinned by commit to its main branch, which has
-  # no release tags by design; Renovate bumps the pins. The two caller
-  # workflows reference it, and ci.yml pins tbhb-dev/rules the same way. Each
-  # move of that branch leaves the `# main` comment naming a newer commit until
-  # Renovate's bump merges, which is Renovate's job to catch, not a failure for
-  # every pull request.
+  # The CI and Renovate workflows pin actions and reusable workflows from
+  # tbhb-dev/tbhbdev to commits on main. Renovate updates these pins as main
+  # advances. Keep the exceptions scoped to the caller workflows.
   stale-action-refs:
     ignore:
       - ci.yml
