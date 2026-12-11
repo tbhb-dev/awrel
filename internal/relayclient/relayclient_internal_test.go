@@ -1218,6 +1218,54 @@ func TestLiveReadErrorIsLoggedAtInfo(t *testing.T) {
 	}
 }
 
+func TestConnectionCloseIsLogged(t *testing.T) {
+	t.Parallel()
+
+	for _, withFrame := range []bool{false, true} {
+		t.Run(fmt.Sprintf("close_frame=%t", withFrame), func(t *testing.T) {
+			t.Parallel()
+
+			relay := newFakeRelay(t)
+			lost := make(chan ConnectionChange, 1)
+			opts, logs := loud()
+			opts.MinBackoff = time.Hour
+			opts.MaxBackoff = time.Hour
+			opts.OnConnection = func(_ context.Context, change ConnectionChange) { lost <- change }
+			client, stop := relay.start(t, opts)
+
+			awaitConnected(t, client)
+
+			if withFrame {
+				relay.mu.Lock()
+				conn := relay.current
+				relay.mu.Unlock()
+
+				ignore(conn.Close(websocket.StatusGoingAway, "restarting"))
+			} else {
+				relay.drop()
+			}
+
+			receive(t, lost, "connection loss")
+			stop()
+
+			records := logs.matching("relay connection closed")
+			if len(records) != 1 {
+				t.Fatalf("close records = %d, want 1", len(records))
+			}
+
+			attrs := records[0].attrs
+			if attrs["close_frame"].Bool() != withFrame {
+				t.Errorf("close_frame = %v, want %t", attrs["close_frame"], withFrame)
+			}
+
+			if withFrame && (attrs["close_code"].Int64() != int64(websocket.StatusGoingAway) ||
+				attrs["close_reason"].String() != "restarting") {
+				t.Errorf("close attrs = %v, want code 1001 and reason restarting", attrs)
+			}
+		})
+	}
+}
+
 func TestCancelledReadErrorIsSilentAtInfo(t *testing.T) {
 	t.Parallel()
 

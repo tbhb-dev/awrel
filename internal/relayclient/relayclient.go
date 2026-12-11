@@ -580,7 +580,7 @@ func (c *Client) readLoop(sessionCtx, ctx context.Context, conn *transport.Conn)
 		if err != nil {
 			// The reader's context ignores graceful session shutdown.
 			if sessionCtx.Err() == nil && ctx.Err() == nil {
-				c.opts.Logger.WarnContext(ctx, "relay connection closed", slog.Any("error", err))
+				c.opts.Logger.WarnContext(ctx, "relay connection closed", closeAttrs(err)...)
 			} else {
 				c.opts.Logger.DebugContext(ctx, "read from the relay", slog.Any("error", err))
 			}
@@ -599,6 +599,19 @@ func (c *Client) readLoop(sessionCtx, ctx context.Context, conn *transport.Conn)
 			return
 		}
 	}
+}
+
+// closeAttrs describes why a read failed: the error, and the code and reason
+// of the relay's close frame, or that it sent none.
+func closeAttrs(err error) []any {
+	attrs := []any{slog.Any("error", err)}
+
+	code, reason, sent := transport.CloseFrame(err)
+	if !sent {
+		return append(attrs, slog.Bool("close_frame", false))
+	}
+
+	return append(attrs, slog.Bool("close_frame", true), slog.Int("close_code", code), slog.String("close_reason", reason))
 }
 
 func (c *Client) handle(ctx context.Context, msg protocol.Message) bool {

@@ -303,3 +303,29 @@ func TestClosedConnection(t *testing.T) {
 	_, err = conn.Read(t.Context())
 	wantClosed(t, err, "read from relay")
 }
+
+func TestCloseFrame(t *testing.T) {
+	t.Parallel()
+
+	sent := dial(t, wsServer(t, []string{protocol.Subprotocol}, func(_ context.Context, _ *http.Request, conn *websocket.Conn) {
+		ignore(conn.Close(websocket.StatusGoingAway, "restarting"))
+	}))
+
+	_, err := sent.Read(t.Context())
+
+	code, reason, ok := CloseFrame(err)
+	if !ok || code != int(websocket.StatusGoingAway) || reason != "restarting" {
+		t.Errorf("CloseFrame(close frame) = %d %q %t, want 1001 \"restarting\" true", code, reason, ok)
+	}
+
+	dropped := dial(t, wsServer(t, []string{protocol.Subprotocol}, func(_ context.Context, _ *http.Request, conn *websocket.Conn) {
+		ignore(conn.CloseNow())
+	}))
+
+	_, err = dropped.Read(t.Context())
+
+	_, _, ok = CloseFrame(err)
+	if err == nil || ok {
+		t.Errorf("CloseFrame(dropped socket %v) ok = %t, want false", err, ok)
+	}
+}

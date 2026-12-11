@@ -108,6 +108,18 @@ func (c *Conn) Read(ctx context.Context) ([]byte, error) {
 	return data, nil
 }
 
+// CloseFrame returns the status code and reason of the close frame that ended
+// a read. ok is false when err carries none, as when the server dropped the
+// socket without a closing handshake.
+func CloseFrame(err error) (code int, reason string, ok bool) {
+	closeErr, found := errors.AsType[websocket.CloseError](err)
+	if !found {
+		return 0, "", false
+	}
+
+	return int(closeErr.Code), closeErr.Reason, true
+}
+
 // Write sends a message as one text frame.
 func (c *Conn) Write(ctx context.Context, msg []byte) error {
 	err := c.ws.Write(ctx, websocket.MessageText, msg)
