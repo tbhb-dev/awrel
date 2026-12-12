@@ -6,11 +6,11 @@
 
   // The presets track main in tbhb-dev/tbhbdev. Renovate updates the pins.
   extends: [
-    "github>tbhb-dev/tbhbdev//lib/renovate-config/default.json5#be1c18c6ee7c57e8407f8988d1d42e265333c28d", // main
-    "github>tbhb-dev/tbhbdev//lib/renovate-config/bazel.json5#be1c18c6ee7c57e8407f8988d1d42e265333c28d", // main
-    "github>tbhb-dev/tbhbdev//lib/renovate-config/cloudflare-worker.json5#be1c18c6ee7c57e8407f8988d1d42e265333c28d", // main
-    "github>tbhb-dev/tbhbdev//lib/renovate-config/go.json5#be1c18c6ee7c57e8407f8988d1d42e265333c28d", // main
-    "github>tbhb-dev/tbhbdev//lib/renovate-config/python.json5#be1c18c6ee7c57e8407f8988d1d42e265333c28d", // main
+    "github>tbhb-dev/tbhbdev//lib/renovate-config/default.json5#99a9520c48b9f38205df3599a23a85423aa6b593", // main
+    "github>tbhb-dev/tbhbdev//lib/renovate-config/bazel.json5#99a9520c48b9f38205df3599a23a85423aa6b593", // main
+    "github>tbhb-dev/tbhbdev//lib/renovate-config/cloudflare-worker.json5#99a9520c48b9f38205df3599a23a85423aa6b593", // main
+    "github>tbhb-dev/tbhbdev//lib/renovate-config/go.json5#99a9520c48b9f38205df3599a23a85423aa6b593", // main
+    "github>tbhb-dev/tbhbdev//lib/renovate-config/python.json5#99a9520c48b9f38205df3599a23a85423aa6b593", // main
   ],
 
   // awrel needs nothing beyond the presets: its Go module, Bazel pins and uv
